@@ -24,6 +24,68 @@
 3. اسکین پر سطر پر کلک کریں: متن والی سطر کھل جائے گی (اور الٹا بھی)۔ تصحیح کر کے Enter۔
 4. «برآمد» → TXT / JSON / HTML / Searchable PDF / کتابی HTML۔
 
+## ماڈل (`models/`) — git clone کے بعد پہلا قدم
+
+`models/` فولڈر **repo میں شامل نہیں** (`.gitignore` میں ہے): یہ 356 MB ہے اور اس کا بڑا حصہ (285 MB) اختیاری
+موازنہ انجنوں کے تیار weights ہیں۔ installer سے چلانے والوں کو اس سے کوئی سروکار نہیں — ماڈل اس میں شامل ہے۔
+**clone سے چلانے والوں کو صرف ایک چیز درکار ہے: `models/default`۔** باقی سب اختیاری ہے۔
+
+### 1. `models/default` — ایپ کا اپنا ماڈل (لازمی، ~4.5 MB)
+
+`naqsh-ur-ar-panj-v4`: 574,315 parameters، CNN + BiLSTM + CTC، random initialization سے اسی پروجیکٹ کے NumPy
+کوڈ نے تربیت دی — کوئی تیار OCR weight نہیں۔ فولڈر میں چار فائلیں ہوتی ہیں: `model.onnx`، `model.json`،
+`weights.npz`، `meta.json`۔
+
+تین میں سے کوئی ایک طریقہ:
+
+**(a) installer یا training kit سے نقل کریں** — سب سے آسان۔ `NaqshKhwanOCR-Setup-0.1.0.exe` یا
+`NaqshKhwan-TrainingKit.zip` آپ کے پاس ہو تو اس میں `models/default/` موجود ہے؛ پورا فولڈر سیدھا یہاں رکھ دیں۔
+
+**(b) Release سے** — جب release شائع ہو تو ماڈل اس کے ساتھ منسلک ہوگا:
+<https://github.com/adnanasif786786786-alt/OCR/releases>
+
+**(c) خود تربیت دیں** — `datasets/` بھی repo میں نہیں (اس کتاب کا ڈیٹا دوبارہ تقسیم نہیں کیا جا سکتا، دیکھیں
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md))، تو یہ راستہ **اپنے ڈیٹا** کے ساتھ ہے:
+```bat
+python -m naqsh dataset datasets\my_data
+python -m naqsh train runs\my_model --dataset datasets\my_data --steps 4000
+python -m naqsh export-model runs\my_model --out models\default --dataset datasets\my_data
+```
+ڈیٹا کی ساخت اور تربیت: [`docs/DATASET.md`](docs/DATASET.md) · [`docs/TRAINING.md`](docs/TRAINING.md)۔
+
+ماڈل کہیں اور رکھنا ہو تو راستہ بتا دیں — `NAQSH_MODEL_DIR`، یا command میں `--model <folder>`:
+```bat
+set NAQSH_MODEL_DIR=D:\naqsh_models\default
+python -m naqsh infer page.png --page
+```
+ماڈل موجود نہ ہو تو editor پہلی بار کھلنے پر training/import اسکرین دکھاتا ہے۔
+
+### 2. اختیاری انجن (موازنہ اور فی‑لفظ box کے لیے)
+
+ایپ کو ان میں سے کسی کی ضرورت **نہیں**۔ `naqsh.offline` انہیں طے شدہ طور پر روکتا ہے، اور
+`naqsh check-offline` ہر opt-in جزو کی کھل کر اطلاع دیتا ہے۔ اس مشین پر کیا موجود ہے: `naqsh engines`۔
+
+| فولڈر | کیا ہے | کہاں سے آتا ہے |
+|---|---|---|
+| `models/tesseract/tessdata/urd.traineddata` | فی لفظ box + اعتماد (جو اپنا ماڈل نہیں دیتا) | Tesseract پروجیکٹ کا اپنا Urdu ماڈل — **float LSTM**، یعنی `tessdata_best` سے (نہ کہ `tessdata_fast`): <https://github.com/tesseract-ocr/tessdata_best>۔ پروگرام الگ انسٹال ہوتا ہے: <https://github.com/tesseract-ocr/tesseract> |
+| `models/tesseract/tessdata/urd_nast.traineddata` | نستعلیق پر fine-tuned (`urd` کی derivative) | **مقامی طور پر بنتا ہے**، download نہیں: `python scripts/tess_finetune.py all` |
+| `models/easyocr/` (~285 MB) | `craft_mlt_25k.pth`، `arabic.pth` | EasyOCR پہلی بار خود download کرتا ہے (الگ venv، `.venv_ocr313`)؛ فولڈر پہلے سے موجود ہو تو offline پڑھ لیتا ہے |
+| `models/rapidocr/` | `arabic_PP-OCRv5_rec_mobile.onnx` + dict | صرف `scripts/bench_engines.py` کے موازنے کے لیے؛ ایپ اسے کبھی import نہیں کرتی |
+
+Tesseract یا EasyOCR چلانا صریح انتخاب ہے — خودبخود کچھ نہیں ہوتا:
+```bat
+naqsh find-word "نماز" page.png --engine tesseract
+```
+یا `NAQSH_ALLOW_TESSERACT=1`؛ زبان `NAQSH_TESSERACT_LANG` سے، پروگرام کا راستہ `NAQSH_TESSERACT` سے۔
+لائسنس، حوالہ اور یہ کہ کون سا ماڈل کس سے بنا: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) ·
+[`docs/TESSERACT.md`](docs/TESSERACT.md) · انجنوں کا موازنہ: [`docs/OCR_ENGINE.md`](docs/OCR_ENGINE.md)۔
+
+### 3. تربیتی تاریخ (نقل کرنے کی ضرورت نہیں)
+
+`models/versions/`، `models/candidate_*`، `models/default_before_*`، `models/alternatives/` اور
+`models/overfit_demo/` صرف مقامی snapshots ہیں — ریکارڈ کہ کس تبدیلی سے CER کتنا بدلا۔ ایپ چلانے کے لیے ان کی
+ضرورت نہیں۔ نتائج: [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)۔
+
 ## commands (installer کے بعد `naqsh.exe`؛ سورس سے `python -m naqsh`)
 
 ### پہلی تصویر
