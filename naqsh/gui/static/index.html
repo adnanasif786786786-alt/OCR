@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نقش خوان OCR</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">ن</div>
+  <strong id="brand">نقش خوان</strong>
+  <span id="projpath" class="meta-chip"></span>
+  <span id="modelinfo" class="badge"><span class="dot"></span><span>…</span></span>
+  <span class="spacer"></span>
+  <span id="savehint" class="small muted"></span>
+  <button id="btn-open" class="ghost" data-i18n="ed_open" data-i18n-title="tt_open">📁 پروجیکٹ</button>
+  <button id="btn-import" class="ghost" data-i18n="ed_import" data-i18n-title="tt_import">＋ درآمد</button>
+  <select id="ocr-engine" class="small" data-i18n-title="tt_ocr_engine">
+    <option value="own" data-i18n="engine_own">اپنا ماڈل (تیز)</option>
+    <option value="easyocr" data-i18n="engine_easy">EasyOCR (pretrained، سست)</option>
+    <option value="tesseract" data-i18n="engine_tess">Tesseract (لفظ کے خانے؛ نستعلیق پر کمزور)</option>
+  </select>
+  <button id="btn-ocr" class="primary" data-i18n-title="tt_ocr">▶ OCR</button>
+  <button id="btn-pause" class="ghost" data-i18n-title="tt_pause" disabled>⏸</button>
+  <button id="btn-export" class="ghost" data-i18n="ed_export" data-i18n-title="tt_export">⤓ برآمد</button>
+  <div class="sep"></div>
+  <a href="/scan.html" class="ghost" style="text-decoration:none;padding:.34em .6em;border:1px solid var(--line);border-radius:7px" data-i18n="ed_scanner" data-i18n-title="tt_scanner">📷 سکینر</a>
+  <button id="btn-lang" class="ghost small" data-i18n="lang_toggle">English</button>
+  <button id="btn-theme" class="icon ghost" data-i18n-title="theme_tt">🌙</button>
+  <button id="btn-help" class="icon ghost" data-i18n-title="tt_help">؟</button>
+  <button id="btn-quit" class="icon ghost danger" data-i18n-title="tt_quit">✕</button>
+</header>
+
+<div id="progwrap"><span id="progtext">…</span><div id="progbar"><i></i></div><button id="btn-cancel" class="ghost small" data-i18n="cancel">منسوخ</button></div>
+
+<main id="main">
+  <aside id="side">
+    <div class="tabs">
+      <button data-tab="pages" class="on"><span data-i18n="tab_pages">صفحات</span> <span class="cnt" id="cnt-pages">0</span></button>
+      <button data-tab="susp"><span data-i18n="tab_susp">مشکوک</span> <span class="cnt" id="cnt-susp">0</span></button>
+      <button data-tab="search" data-i18n="tab_search">تلاش</button>
+    </div>
+    <div id="tab-pages" class="tab on"><ol id="pagelist" class="plist"></ol></div>
+    <div id="tab-susp" class="tab">
+      <p class="small muted" style="padding:.2em .4em" data-i18n="susp_hint">کم اعتماد سطریں — سب سے کم پہلے۔ کلک کر کے درست کریں۔</p>
+      <div id="susplist"></div>
+    </div>
+    <div id="tab-search" class="tab">
+      <input id="q" data-i18n-ph="search_ph" placeholder="🔎 متن تلاش کریں…">
+      <label class="small muted" style="display:flex;gap:.4em;align-items:center;padding:.2em .4em">
+        <input type="checkbox" id="q-whole" checked>
+        <span data-i18n="search_whole">صرف پورا لفظ (بعینہٖ)</span>
+      </label>
+      <div id="results"></div>
+    </div>
+  </aside>
+
+  <section id="editor">
+    <div class="ed-bar">
+      <span class="title" id="pagetitle">—</span>
+      <span class="spacer"></span>
+      <label class="small muted" data-i18n-title="tt_fontsize">اَ
+        <input id="fontsize" type="range" min="16" max="30" value="21" style="width:80px;vertical-align:middle">
+      </label>
+      <button id="btn-onlysus" class="ghost small" data-i18n="ed_onlysus" data-i18n-title="tt_onlysus">مشکوک فلٹر</button>
+      <button id="btn-next" class="ghost small" data-i18n="ed_next" data-i18n-title="tt_next">اگلی مشکوک ↵</button>
+      <span id="verify-stat" class="small muted"></span>
+      <button id="btn-next-unv" class="ghost small" data-i18n="ed_next_unv" data-i18n-title="tt_next_unv">اگلی غیر تصدیق ✓</button>
+      <button id="btn-verify-page" class="ghost small" data-i18n="ed_verify_page" data-i18n-title="tt_verify_page">صفحہ تصدیق کریں ✓</button>
+    </div>
+    <div id="lines"></div>
+  </section>
+
+  <section id="scanpane">
+    <div class="toolbar">
+      <button id="zoom-out" class="icon" data-i18n-title="tt_zoom_out">－</button>
+      <button id="zoom-fit" class="icon" data-i18n-title="tt_zoom_fit">⤢</button>
+      <button id="zoom-in" class="icon" data-i18n-title="tt_zoom_in">＋</button>
+      <div class="sep"></div>
+      <button data-mode="select" class="mode on small" data-i18n="mode_select" data-i18n-title="tt_mode_select">منتخب</button>
+      <button data-mode="draw" class="mode small" data-i18n="mode_draw" data-i18n-title="tt_mode_draw">نئی سطر</button>
+      <button data-mode="split" class="mode small" data-i18n="mode_split" data-i18n-title="tt_mode_split">تقسیم</button>
+      <button id="btn-merge" class="small" data-i18n="ed_merge" data-i18n-title="tt_merge">ملائیں</button>
+      <div class="sep"></div>
+      <button id="btn-pre" class="small" data-i18n="ed_pre" data-i18n-title="tt_pre">پیش عمل</button>
+      <button id="btn-reocr" class="small" data-i18n="ed_reocr" data-i18n-title="tt_reocr">دوبارہ OCR</button>
+      <button id="btn-order" class="icon ghost small" data-i18n-title="tt_order">#</button>
+    </div>
+    <div id="scanwrap"><div id="scan"><img id="scanimg" alt=""><svg id="overlay"></svg></div></div>
+  </section>
+</main>
+
+<div id="modal" class="hidden"><div class="box" id="modalbox"></div></div>
+<div id="toasts"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

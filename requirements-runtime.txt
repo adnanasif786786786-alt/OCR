@@ -1,0 +1,12 @@
+# Runtime (user app). Exact versions tested in this build; hashes are produced on the
+# build machine by packaging/lock_from_wheelhouse.py → requirements-runtime.lock
+numpy==2.5.3
+opencv-python-headless==5.0.0.93
+pillow==12.3.0
+pypdfium2==5.14.0
+pikepdf==10.16.0
+fonttools==4.67.0
+onnxruntime==1.29.0
+# optional desktop window for the editor (otherwise the system browser is used)
+# PySide6-Essentials / PySide6-Addons (QtWebEngine)  — UNTESTED in this build
+python-docx

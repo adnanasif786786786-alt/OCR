@@ -1,0 +1,54 @@
+{
+ "split": "test",
+ "lines": 138,
+ "mode": "urdu",
+ "runs": [
+  {
+   "lines": 138,
+   "cer": 0.4912,
+   "cer_ns": 0.4639,
+   "word_hit": 0.1766,
+   "words": 1693,
+   "word_fp": 0.7649,
+   "secs_per_line": 0.373,
+   "label": "tesseract urd",
+   "engine": "tesseract-urd",
+   "config": {
+    "model": "urd",
+    "psm": null
+   }
+  },
+  {
+   "lines": 138,
+   "cer": 0.5159,
+   "cer_ns": 0.4932,
+   "word_hit": 0.1813,
+   "words": 1693,
+   "word_fp": 0.7493,
+   "secs_per_line": 0.37,
+   "label": "tesseract urd@native",
+   "engine": "tesseract-urd",
+   "config": {
+    "model": "urd",
+    "upscale": 1.0,
+    "psm": null
+   }
+  },
+  {
+   "lines": 138,
+   "cer": 0.3906,
+   "cer_ns": 0.3906,
+   "word_hit": 0.4294,
+   "words": 1693,
+   "word_fp": 0.4454,
+   "secs_per_line": 0.368,
+   "label": "tesseract urd_nast",
+   "engine": "tesseract-urd_nast",
+   "config": {
+    "model": "urd_nast",
+    "psm": null
+   }
+  }
+ ],
+ "best": "tesseract urd_nast"
+}

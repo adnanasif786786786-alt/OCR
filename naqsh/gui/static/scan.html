@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>نقش خوان — تصویر سے متن</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{overflow:auto}
+  .wrap{max-width:720px;margin:0 auto;padding:1em .9em 3em}
+  .top{display:flex;align-items:center;gap:.5em;padding:.3em 0 1em}
+  .top .logo{width:34px;height:34px;font-size:20px}
+  .top h1{font-family:var(--urdu);font-size:1.5em;margin:0;font-weight:700}
+  .drop{border:2px dashed var(--line);border-radius:16px;background:var(--surface);padding:2.2em 1em;text-align:center;cursor:pointer;transition:.15s}
+  .drop.drag,.drop:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .drop .big{font-size:2.4em;line-height:1}
+  .drop p{margin:.5em 0 0;color:var(--muted)}
+  .btns{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center;margin-top:1em}
+  .btns button{font-size:1.02em;padding:.6em 1.1em}
+  #preview{display:none;margin-top:1em;text-align:center}
+  #preview img{max-width:100%;max-height:300px;border-radius:12px;box-shadow:var(--shadow)}
+  .shot{position:relative;display:inline-block;max-width:100%}
+  .shot .hit{position:absolute;border:2px solid var(--accent);border-radius:3px;
+    background:color-mix(in srgb,var(--accent) 22%,transparent);pointer-events:none}
+  .shot .hit.part{border-style:dashed;opacity:.65}
+  #result{display:none;margin-top:1.2em}
+  .rbar{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin-bottom:.5em}
+  textarea#out{width:100%;min-height:230px;font-family:var(--urdu);font-size:21px;line-height:2;
+    direction:rtl;border-radius:12px;padding:.7em;resize:vertical;background:var(--surface)}
+  .muted-sm{color:var(--muted);font-size:.88em}
+  .spin{display:none;text-align:center;padding:1.4em;color:var(--accent)}
+  .spin .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);margin:0 3px;animation:b 1s infinite}
+  .spin .dot:nth-child(2){animation-delay:.15s}.spin .dot:nth-child(3){animation-delay:.3s}
+  @keyframes b{50%{opacity:.25;transform:translateY(-4px)}}
+  .foot{margin-top:2em;text-align:center}
+  .findbox{display:none;margin-top:1.3em;background:var(--surface);border:1px solid var(--line);
+    border-radius:14px;padding:.8em .9em}
+  .findrow{display:flex;gap:.5em;margin:.4em 0}
+  .findrow input{flex:1;font-family:var(--urdu);font-size:1.15em;padding:.45em .6em;border-radius:10px;
+    border:1px solid var(--line);background:var(--bg);direction:rtl}
+  /* style.css sets button{display:inline-flex}, and an author rule beats the
+     browser's own [hidden]{display:none} -- so say it again for this button. */
+  #findcopy[hidden]{display:none}
+  .findopts{display:flex;gap:1.1em;flex-wrap:wrap;margin-bottom:.4em}
+  .findopts label{display:flex;align-items:center;gap:.35em;cursor:pointer}
+  .findstat{font-weight:700;margin:.3em 0}
+  .findstat.none{color:var(--muted);font-weight:400}
+  .findlist{display:flex;flex-direction:column;gap:.45em;max-height:320px;overflow:auto}
+  .hitline{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.5em .65em;
+    font-family:var(--urdu);font-size:1.12em;line-height:1.9;direction:rtl}
+  .hitline mark{background:var(--accent-soft);color:inherit;border-bottom:2px solid var(--accent);
+    border-radius:3px;padding:0 .1em}
+  .hitline .meta{display:block;font-family:system-ui,sans-serif;font-size:.74em;color:var(--muted);
+    direction:ltr;text-align:right;margin-top:.25em}
+  .warnbox{background:var(--warn-soft);border:1px solid var(--warn);color:#8a5e12;border-radius:10px;padding:.6em .8em;font-size:.9em;margin-top:1em}
+  [data-theme="dark"] .warnbox{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">ن</div>
+    <h1 data-i18n="scan_h1">تصویر سے اردو متن</h1>
+    <span class="spacer"></span>
+    <button id="btn-lang" class="ghost small" data-i18n="lang_toggle">English</button>
+    <button id="theme" class="icon ghost" data-i18n-title="theme_tt">🌙</button>
+  </div>
+
+  <label class="drop" id="drop">
+    <div class="big">🖼️⬆️</div>
+    <p><b data-i18n="scan_drop_main">تصویر یہاں ڈالیں</b> <span data-i18n="scan_drop_sub">یا کلک کر کے منتخب کریں</span></p>
+    <p class="muted-sm" data-i18n="scan_drop_types">PDF، PNG، JPG — یا موبائل پر کیمرے سے کھینچیں</p>
+    <input id="file" type="file" accept="image/*,.pdf" hidden>
+  </label>
+  <div class="btns">
+    <button id="choose" class="primary" data-i18n="scan_choose">📁 تصویر منتخب کریں</button>
+    <button id="camera" data-i18n="scan_camera">📷 کیمرہ</button>
+  </div>
+  <div class="btns muted-sm">
+    <label><span data-i18n="engine_label">انجن:</span>
+      <select id="engine">
+        <option value="own" selected data-i18n="engine_own">اپنا ماڈل (تیز)</option>
+        <option value="easyocr" data-i18n="engine_easy">EasyOCR (pretrained، سست)</option>
+        <option value="tesseract" data-i18n="engine_tess">Tesseract (لفظ کے خانے؛ نستعلیق پر کمزور)</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="preview"><div class="shot" id="shot"><img id="pimg" alt=""></div><div class="btns"><button id="go" class="primary" data-i18n="scan_go">متن نکالیں ◀</button><button id="clear" class="ghost" data-i18n="scan_remove">ہٹائیں</button></div></div>
+
+  <div class="spin" id="spin"><span class="dot"></span><span class="dot"></span><span class="dot"></span><div class="muted-sm" data-i18n="scan_working">متن نکالا جا رہا ہے…</div><div class="muted-sm" id="prog"></div></div>
+
+  <div id="result">
+    <div class="rbar">
+      <b data-i18n="scan_result">نکالا گیا متن</b>
+      <span id="conf" class="badge"></span>
+      <span class="spacer"></span>
+      <button id="copy" data-i18n="scan_copy">⧉ کاپی</button>
+      <button id="dl">⤓ .txt</button>
+    </div>
+    <textarea id="out" dir="rtl" spellcheck="false"></textarea>
+    <div class="warnbox" id="pagewarn" style="display:none"></div>
+    <div class="warnbox" id="lowwarn" style="display:none" data-i18n="scan_lowwarn">کچھ حروف کم اعتماد کے ساتھ پڑھے گئے — اوپر متن میں خود دیکھ کر درست کر لیں۔ مکمل تصحیح کے لیے «ایڈیٹر» کھولیں۔</div>
+
+    <div class="findbox" id="findbox">
+      <div class="rbar">
+        <b data-i18n="find_h">ایک لفظ بعینہٖ تلاش کریں</b>
+        <span class="spacer"></span>
+        <span class="muted-sm" data-i18n="find_hint">پورا لفظ گنا جاتا ہے: «نماز» سے «نمازی» شمار نہیں ہوتا۔</span>
+      </div>
+      <div class="findrow">
+        <input id="findq" type="search" dir="rtl" data-i18n-ph="find_ph" placeholder="لفظ لکھیں، مثلاً: نماز">
+        <button id="findgo" class="primary" data-i18n="find_go">🔍 تلاش</button>
+        <button id="findcopy" data-i18n="find_copy" hidden>⧉ تمام سطریں کاپی</button>
+      </div>
+      <div class="findopts muted-sm">
+        <label><input type="checkbox" id="findstrict"> <span data-i18n="find_strict">بالکل ویسا ہی</span></label>
+        <label><input type="checkbox" id="findpart"> <span data-i18n="find_part">بڑے لفظ کے اندر بھی گنیں</span></label>
+      </div>
+      <div id="findstat" class="findstat"></div>
+      <div id="findlist" class="findlist"></div>
+    </div>
+  </div>
+
+  <div class="foot muted-sm">
+    <span data-i18n="scan_foot">سب کچھ آپ کے اپنے کمپیوٹر پر، آف لائن۔</span> •
+    <a id="editorlink" href="/" data-i18n="scan_editor_link">مکمل ایڈیٹر (تصحیح + برآمد)</a>
+    <div id="modelline" style="margin-top:.4em"></div>
+    <div id="lanline"></div>
+  </div>
+</div>
+<div id="toasts"></div>
+<script src="i18n.js"></script>
+<script src="scan.js"></script>
+</body>
+</html>

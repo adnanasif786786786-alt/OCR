@@ -1,0 +1,48 @@
+{
+ "split": "test",
+ "lines": 138,
+ "mode": "urdu",
+ "note": "All three engines on the same held-out test split: same 138 line crops, same 1693 ground-truth words. The tesseract row is the Nastaliq fine-tune urd_nast (scripts/tess_finetune.py), which is what the app uses when it is installed; Tesseract's own urd model, and the effect of the preprocessing change on its own, are in docs/results/tess_finetune.json. The builtin and tesseract-urd figures were reproduced exactly (to four decimals) when the fine-tune was measured, so the harness is unchanged. The easyocr row is carried over from the earlier run and was NOT re-measured here: nothing about that engine changed and it takes ~35 min for the split. One earlier EasyOCR run came back at cer 0.626 after its subprocess bridge returned empty text for part of the split -- a degraded run, not a second reading. The built-in model was trained on other lines of these same books, and so was the Tesseract fine-tune, so both of their scores here are optimistic for an unseen book.",
+ "runs": [
+  {
+   "lines": 138,
+   "cer": 0.0472,
+   "cer_ns": 0.0403,
+   "word_hit": 0.8748,
+   "words": 1693,
+   "word_fp": 0.1209,
+   "secs_per_line": 0.038,
+   "label": "builtin",
+   "engine": "built-in naqsh-ur-ar-panj-v4-d37dab9f",
+   "config": {}
+  },
+  {
+   "lines": 138,
+   "cer": 0.3906,
+   "cer_ns": 0.3906,
+   "word_hit": 0.4294,
+   "words": 1693,
+   "word_fp": 0.4454,
+   "secs_per_line": 0.368,
+   "label": "tesseract",
+   "engine": "tesseract-urd_nast",
+   "config": {
+    "psm": null,
+    "model": "urd_nast"
+   }
+  },
+  {
+   "lines": 138,
+   "cer": 0.2731,
+   "cer_ns": 0.2205,
+   "word_hit": 0.2434,
+   "words": 1693,
+   "word_fp": 0.6667,
+   "secs_per_line": 14.41,
+   "label": "easyocr",
+   "engine": "easyocr-ur",
+   "config": {}
+  }
+ ],
+ "best": "builtin"
+}

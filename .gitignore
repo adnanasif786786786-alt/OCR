@@ -1,0 +1,43 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# --- Virtual environments ---
+.venv/
+.venv_*/
+venv/
+env/
+
+# --- Caches / tooling ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db
+
+# --- Model weights (too large for git; fetch separately) ---
+models/
+
+# --- Generated output / working data ---
+runs/
+extracted/
+datasets/
+*.log
+
+# --- Local secrets ---
+.env
+.env.*
+*.pem
+*.key
+
+# --- Local test inputs (not part of the package) ---
+PANJ-WAQTA_NAMAZ.pdf
+WhatsApp Image *.jpeg

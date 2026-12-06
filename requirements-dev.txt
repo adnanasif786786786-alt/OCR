@@ -1,0 +1,4 @@
+-r requirements-runtime.txt
+pytest==9.1.1
+playwright==1.63.0        # optional: headless-browser UI test (uses an installed Chrome)
+pyinstaller               # pin the version you download into the wheelhouse

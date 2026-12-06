@@ -1,0 +1,11 @@
+{
+  "name_ur": "نقش خوان OCR",
+  "name_en": "Naqsh Khwan OCR",
+  "app_id": "naqsh-khwan-ocr",
+  "short_name": "naqsh",
+  "icon": "assets/icon.png",
+  "icon_ico": "assets/icon.ico",
+  "ui_language": "ur",
+  "version": "0.1.0",
+  "publisher": "Naqsh Khwan Project"
+}

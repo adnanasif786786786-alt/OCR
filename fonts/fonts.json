@@ -1,0 +1,10 @@
+{
+ "note": "Fonts used ONLY to render synthetic training lines. Each entry records its licence. Paths are resolved relative to this file; system fonts are referenced, not copied. Add Nastaliq fonts you are licensed to use (e.g. Noto Nastaliq Urdu, OFL) here.",
+ "fonts": [
+  {"name": "FreeSerif", "path": "/usr/share/fonts/truetype/freefont/FreeSerif.ttf", "license": "GPLv3 with font exception (GNU FreeFont)", "scripts": ["arabic", "urdu"], "size_range": [34, 54]},
+  {"name": "FreeSerif Bold", "path": "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf", "license": "GPLv3 with font exception (GNU FreeFont)", "scripts": ["arabic", "urdu"], "size_range": [34, 54]},
+  {"name": "FreeMono", "path": "/usr/share/fonts/truetype/freefont/FreeMono.ttf", "license": "GPLv3 with font exception (GNU FreeFont)", "scripts": ["arabic", "urdu"], "size_range": [34, 50]},
+  {"name": "DejaVu Sans", "path": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "license": "Bitstream Vera / DejaVu licence (free)", "scripts": ["arabic"], "size_range": [30, 48]},
+  {"name": "DejaVu Sans Bold", "path": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "license": "Bitstream Vera / DejaVu licence (free)", "scripts": ["arabic"], "size_range": [30, 48]}
+ ]
+}
